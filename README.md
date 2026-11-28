@@ -70,7 +70,20 @@ All apps share one folder, so one change restyles every app that follows the sha
 ```
 
 - **Sandboxed Mac apps** add the App Group `PWGXN26URQ.com.jsglazer.devstyle` to `com.apple.security.application-groups`. This was tested on macOS 26 with Developer ID and notarized apps: no prompt and no provisioning profile needed. See `spikes/app-group/README.md`.
-- **Unsandboxed apps** (devtex) read the path directly (`macSharedFolder(home)` in the web package).
+- **Every app, sandboxed or not, must locate the folder through the system**, never by building the path: call `FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "PWGXN26URQ.com.jsglazer.devstyle")` and use `<container>/DevStyle`. On macOS 15+ that call is what grants the process access to the container. An app that opens the hand-built path gets "… would like to access data from other apps" on every launch (Allow lasts only until it quits), even with the entitlement and a provisioning profile. DevTex 1.0.12 hit this; 1.0.13 fixed it.
+  - **Swift apps:** `DSStore()` / `DSFolder.appGroup()` already do this.
+  - **Unsandboxed apps** (devtex) still need the App Group entitlement. Tauri apps do the lookup in Rust with `objc2-foundation` (feature `NSFileManager`):
+
+    ```rust
+    use objc2_foundation::{NSFileManager, NSString};
+    let id = NSString::from_str("PWGXN26URQ.com.jsglazer.devstyle");
+    let folder = NSFileManager::defaultManager()
+        .containerURLForSecurityApplicationGroupIdentifier(&id)
+        .and_then(|url| url.path())
+        .map(|p| std::path::PathBuf::from(p.to_string()).join("DevStyle"));
+    ```
+
+    `macSharedFolder(home)` in the web package only gives the usual path for display, logs and tests. Don't open files at that path.
 - The first app to start copies the built-in profiles and a default `devstyle.json` into the folder. Edited files are never overwritten, so your changes survive. A file that is exactly an older released built-in, never edited, is replaced by the current one so it gets new tokens. `profiles-history.json` lists the SHA-256 of every released built-in (taken without trailing newlines). When a release changes a profile, run `node scripts/check.mjs --record <version>`.
 - Apps watch the folder and re-apply on change. Save profile edits atomically (most editors do), because watching a directory sees file replacements, not in-place writes.
 - **Per-app opt-out:** each app stores its own preference (`follow: true` by default; otherwise its own light/dark profile ids). Swift apps keep it in UserDefaults under `DevStylePreference`.

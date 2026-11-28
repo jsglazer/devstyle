@@ -7,8 +7,10 @@ import Foundation
 ///       devstyle.json        { "version": 1, "light": "default-light", "dark": "default-dark" }
 ///       profiles/<id>.css
 ///
-/// On macOS it lives in the App Group container `PWGXN26URQ.com.jsglazer.devstyle`. Sandboxed
-/// apps need `com.apple.security.application-groups` with that id in their entitlements.
+/// On macOS it lives in the App Group container `PWGXN26URQ.com.jsglazer.devstyle`. Every app,
+/// sandboxed or not, needs `com.apple.security.application-groups` with that id in its entitlements,
+/// and must locate the folder with `appGroup()` (containerURL), never a hand-built path: on macOS 15+
+/// that call is what grants access, and opening the path directly prompts on every launch.
 public struct DSFolder: Sendable, Hashable {
     public static let macGroupId = "PWGXN26URQ.com.jsglazer.devstyle"
     public static let folderName = "DevStyle"

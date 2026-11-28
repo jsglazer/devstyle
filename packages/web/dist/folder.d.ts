@@ -3,7 +3,18 @@ export declare const MAC_GROUP_ID = "PWGXN26URQ.com.jsglazer.devstyle";
 export declare const FOLDER_NAME = "DevStyle";
 export declare const CONFIG_FILE = "devstyle.json";
 export declare const PROFILES_DIR = "profiles";
-/** The shared folder for an unsandboxed Mac app, given the user's home directory. */
+/**
+ * Where the shared folder normally is, given the user's home directory. For display, logs and
+ * tests only: do NOT open files at this path.
+ *
+ * On macOS 15+ an app (sandboxed or not) must locate the App Group container through
+ * `NSFileManager containerURLForSecurityApplicationGroupIdentifier:` with MAC_GROUP_ID, and then
+ * read `<container>/DevStyle`. That call is what grants the process access. An app that opens
+ * the hand-built path instead gets "… would like to access data from other apps" on every
+ * launch, even with the group entitlement and a provisioning profile. In a Tauri app, do the
+ * lookup in Rust (objc2-foundation, feature "NSFileManager"); see devtex's `devstyle_dir()`.
+ * The app still needs `com.apple.security.application-groups` = [MAC_GROUP_ID] in its entitlements.
+ */
 export declare function macSharedFolder(home: string): string;
 export interface FolderHost {
     /** Text of a file relative to the folder, or null if it does not exist. */
