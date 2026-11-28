@@ -58,3 +58,39 @@ I created the repo myself: **https://github.com/jsglazer/devstyle** (public), cl
 | # | Issue | Fix |
 |---|---|---|
 | 1 | An app on an older contract reports every token a newer DevStyle adds as a config problem | Unknown tokens go to the new `notes` list (web and Swift), not `issues` |
+
+## 2026-11-28 15:00 — 1.0.5: shared app UI; DevNotes, mdview and pdf-markup work the same as DevTex 1.0.10
+
+**Prompt:** "implement the same profile structure, View menu etc for all the others apps so they work the same as DevTex"
+
+**Output:** DevStyleKit 1.0.5 adds the shared app UI: `DSStyleProfileMenu`, `DSStyleSettingsSection`, `devStyle(_:requested:)` and the `DevStyleStore` choice helpers. DevNotes 1.0.34, mdview 1.0.37 and pdf-markup 1.0.5 use it. Details are in each app's Update file and in this repo's Update001.md.
+
+| # | Issue | Fix |
+|---|---|---|
+| 1 | Only DevTex had the combined Style Profile list, and the logic lived inside DevTex | It's in DevStyleKit 1.0.5, and the three Swift apps use it |
+| 2 | mdview and pdf-markup didn't use DevStyle | Both adopt it: profile CSS in their web views, App Group entitlement, menu and Settings |
+**Final summary (rollout to the other apps)**
+
+DevNotes, mdview and pdf-markup now handle style profiles the same way as DevTex 1.0.10. Each app is built, tested where it has tests, committed and pushed:
+
+- **View ▸ Style Profile:** lists every profile, light and dark together in one list, including custom ones, with the one showing checked.
+- **Picking from the menu:** shows that profile in both light and dark mode, and the window takes the profile's appearance.
+- **Settings ▸ Style:** keeps the Follow shared style switch and separate Light and Dark profiles.
+
+The shared logic and UI went into DevStyleKit 1.0.5 (devstyle `8fc705e`, tag `1.0.5`) so the three Swift apps can't drift apart.
+
+| App | Version | Commit | What changed |
+|---|---|---|---|
+| devstyle | 1.0.5 | `8fc705e` | DevStyleKit gets the combined menu, the Settings section, picking one profile for both modes, and the window-appearance rule. 5 new tests (23 total). README "Choosing a profile" section. |
+| DevNotes | 1.0.34 | `d34aa6d` | It already used DevStyle; its 4-family menu is now the combined list, and it uses the shared Settings section. A dark profile picked while Theme is Light now gets a dark window. |
+| mdview | 1.0.37 | `ba2e77f` | New to DevStyle. The preview, editor and Outline/Find sidebars take profile colours, and the preview takes profile fonts. highlight.js uses the profile's syntax colours. Print/PDF keeps its light look. Adds the App Group entitlement, View ▸ Style Profile and Settings ▸ Style. |
+| pdf-markup | 1.0.5 | `12ebb1d` | New to DevStyle. The toolbar, page area, shadows and dialogs take the profile, and dark profiles dim the PDF pages. Adds the macOS App Group entitlement, View ▸ Style Profile and a new Settings window. iOS gets a Style Profile button with the built-in profiles. |
+
+- **Checks:**
+  - macOS builds pass for all three apps. iOS builds pass for DevNotes and pdf-markup; mdview has no iOS app.
+  - Tests: DevNotes 90, pdf-markup core 32 and web 71, DevStyleKit 23. mdview has no test target. One pdf-markup web test failed at first because a CSS comment contained a URL; I fixed it and the rerun passed.
+  - I loaded the mdview preview, the mdview editor and pdf-markup's stylesheet in headless WebKit with Paper Dark, Solarized Light and High Contrast Light. Each showed that profile's colours, and with no profile each kept its old look.
+  - The signed mdview and pdf-markup builds carry the App Group entitlement.
+- **Not checked:** I didn't launch any of the apps, so nobody has seen the new menus yet. SwiftLint and SwiftFormat aren't installed here. The new versions aren't deployed or released.
+- **Logs:** each app has a new Update file, logged and stamped Built: DevNotes Update027, mdview Update018, pdf-markup Update001. The older audit-fix Drafts (DevNotes Update025, mdview Update017, pdf-markup Update000) are untouched and are still the Drafts `/dev-nextupdate` will pick next in those apps.
+- **Your call:** mdview's preview now uses the profile's prose font. With Default that's Charter, a serif, instead of the system sans. Custom CSS in Settings can still override it.

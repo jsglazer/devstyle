@@ -2,7 +2,7 @@
 
 [![GitHub release](https://img.shields.io/github/v/release/jsglazer/devstyle?logo=github)](https://github.com/jsglazer/devstyle/releases) [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/jsglazer/devstyle/blob/main/LICENSE) [![Made with Claude](https://img.shields.io/badge/Made_with-Claude-D97756?logo=anthropic)](https://claude.ai) [![CI](https://github.com/jsglazer/devstyle/actions/workflows/ci.yml/badge.svg)](https://github.com/jsglazer/devstyle/actions/workflows/ci.yml)
 
-One shared look for all my apps (devtex, mdview, pdf-markup, DevNotes, and future apps). DevStyle defines a fixed list of named style values (`--ds-*` CSS variables) and a set of **profiles**, each a small CSS file that sets every value. Each app reads the active profile in its own way, so changing the profile restyles every app.
+One shared look for all my apps (devtex, DevNotes, mdview, pdf-markup, and future apps). DevStyle defines a fixed list of named style values (`--ds-*` CSS variables) and a set of **profiles**, each a small CSS file that sets every value. Each app reads the active profile in its own way, so changing the profile restyles every app.
 
 Status: **1.0.5.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. 1.0.5 adds the shared app UI to `DevStyleKit` (one combined View ▸ Style Profile list, the Settings ▸ Style section, and the window appearance rule), so every app picks profiles the same way (see [Choosing a profile](#choosing-a-profile)).
 
@@ -152,7 +152,7 @@ Settings { Form { DSStyleSettingsSection(store: style, appName: "MyApp") } }
 
 ## Roadmap
 
-1. Apps adopt DevStyle in this order: devtex (web) → DevNotes (native) → mdview → pdf-markup. Each app's own Update file covers its work.
+1. Done: devtex (1.0.10), DevNotes (1.0.34), mdview (1.0.37) and pdf-markup (1.0.5) all follow DevStyle and pick profiles the same way (see [Choosing a profile](#choosing-a-profile)).
 2. Future apps start from DevStyle through the Apps NewBuild conventions (`Conventions by Stack`, section B).
 3. Later: sync profiles to iPad/iPhone through iCloud.
 
