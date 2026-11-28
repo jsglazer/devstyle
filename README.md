@@ -4,7 +4,7 @@
 
 One shared look for all my apps (devtex, mdview, pdf-markup, DevNotes, and future apps). DevStyle defines a fixed list of named style values (`--ds-*` CSS variables) and a set of **profiles**, each a small CSS file that sets every value. Each app reads the active profile in its own way, so changing the profile restyles every app.
 
-Status: **1.0.4.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. Next: the remaining apps adopt it (see [Roadmap](#roadmap)).
+Status: **1.0.5.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. 1.0.5 adds the shared app UI to `DevStyleKit` (one combined View ▸ Style Profile list, the Settings ▸ Style section, and the window appearance rule), so every app picks profiles the same way (see [Choosing a profile](#choosing-a-profile)).
 
 ## Preview
 
@@ -50,6 +50,15 @@ Contract versioning: adding a token is a minor version (profiles must add it). R
 - **Native views** (DevNotes, and the native sidebars and settings in mdview and pdf-markup) read only the `--ds-name: value;` lines through `DevStyleKit`, which checks each value against its type. Arbitrary CSS never reaches native text rendering. This keeps DevNotes' existing security rule.
 - Native menus, title bars, toolbars and standard controls are not themed. They follow the system appearance and accent.
 
+## Choosing a profile
+
+Every app offers the same two controls (DevTex since 1.0.10, the Swift apps through `DevStyleKit` 1.0.5):
+
+- **Settings ▸ Style:** the **Follow shared style** switch, plus one light and one dark profile. The app shows the one for the current appearance and switches live.
+- **View ▸ Style Profile:** every profile, light and dark together in one list sorted by name (Default Dark, Default Light, … Solarized Light), plus custom profiles in the shared folder, with a check mark on the one showing. Picking one shows it in **both** light and dark mode (both slots get that id). Pick a light and a dark profile in Settings to switch with the system again.
+- **Window appearance:** the window takes the shown profile's `appearance`, so a dark profile in light mode gets a dark title bar, scroll bars and controls.
+- While the app follows the shared style, both controls change `devstyle.json` for every app that follows it; otherwise only the app's own preference.
+
 ## Shared folder
 
 All apps share one folder, so one change restyles every app that follows the shared choice:
@@ -73,7 +82,7 @@ In `packages/web`: TypeScript, no runtime dependencies, compiled output committe
 
 ```jsonc
 // package.json (pnpm)
-"@devstyle/web": "github:jsglazer/devstyle#1.0.4&path:packages/web"
+"@devstyle/web": "github:jsglazer/devstyle#1.0.5&path:packages/web"
 ```
 
 ```ts
@@ -95,7 +104,7 @@ Start the app's own stylesheet with `LAYER_ORDER_CSS` (`@layer app-base, ds-prof
 
 ## Swift package: `DevStyleKit`
 
-macOS 14+ and iOS 17+, Swift 6. Add `https://github.com/jsglazer/devstyle` as a SwiftPM dependency (from `1.0.4`).
+macOS 14+ and iOS 17+, Swift 6. Add `https://github.com/jsglazer/devstyle` as a SwiftPM dependency (from `1.0.5`).
 
 ```swift
 import DevStyleKit
@@ -118,10 +127,23 @@ struct ContentView: View {
 webView.configuration.userContentController.addUserScript(DSWebInjector.userScript(css: theme.profile.css))
 ```
 
+The app UI every DevStyle app shares (see [Choosing a profile](#choosing-a-profile)):
+
+```swift
+WindowGroup { ContentView().devStyle(style, requested: nil) } // nil = follow the system; also forces the window's appearance
+    .commands {
+        CommandGroup(after: .toolbar) { DSStyleProfileMenu(store: style) } // View ▸ Style Profile
+    }
+Settings { Form { DSStyleSettingsSection(store: style, appName: "MyApp") } }
+```
+
+- `devStyle(_:requested:)` takes the app's own Light/Dark setting (nil = system) and applies `preferredColorScheme` from `DSSelection.windowAppearance`.
+- `store.chooseProfile(id)` (the menu) sets both slots; `store.chooseProfiles(light:dark:)` (Settings) sets one or both; `store.setFollowsShared(_:)` turns following on or off.
+
 - The parser reads only `--ds-name: value;` lines and checks each against its token type. Arbitrary CSS never reaches native rendering.
 - Missing or invalid values fall back to the built-in Default of the same appearance.
 - `DSFontResolver` maps CSS families: `-apple-system`/`system-ui` → system font, `ui-monospace`/`SF Mono` → system monospaced, `serif` → system serif, otherwise the first installed family.
-- `store.pairs` lists light/dark pairs for a picker. `store.setShared(...)` changes the choice for every app, and `store.setPreference(...)` changes only this one.
+- `store.menuProfiles` is the combined list, `store.slotProfiles(for:)` one appearance's list, and `store.pairs` the light/dark pairs. `store.setShared(...)` changes the choice for every app, and `store.setPreference(...)` changes only this one.
 - Tests: `swift test` (Swift Testing).
 
 ## Generated files

@@ -245,3 +245,70 @@ struct TempFolder: ~Copyable {
         #expect(ctx.evaluateScript("nodes['devstyle-ds-profile'].textContent").toString() == "@layer ds-profile {\n\(css)\n}")
     }
 }
+
+/// View ▸ Style Profile and Settings ▸ Style, the same rules as DevTex: one combined list, a pick
+/// shows that profile in both modes, and the window takes the shown profile's appearance.
+@MainActor @Suite struct ChoiceTests {
+    @Test func windowAppearance() {
+        // following the system with a normal pair: never forced
+        #expect(DSSelection.windowAppearance(requested: nil, light: .light, dark: .dark) == nil)
+        // one dark profile picked for both slots: dark window in light mode too
+        #expect(DSSelection.windowAppearance(requested: nil, light: .dark, dark: .dark) == .dark)
+        #expect(DSSelection.windowAppearance(requested: nil, light: .light, dark: .light) == .light)
+        // the app's own Light/Dark setting picks the slot; the window takes that profile's look
+        #expect(DSSelection.windowAppearance(requested: .light, light: .light, dark: .dark) == .light)
+        #expect(DSSelection.windowAppearance(requested: .light, light: .dark, dark: .dark) == .dark)
+        #expect(DSSelection.windowAppearance(requested: .dark, light: .light, dark: .light) == .light)
+        #expect(DSSelection.activeSlot(requested: nil, system: .dark) == .dark)
+        #expect(DSSelection.activeSlot(requested: .light, system: .dark) == .light)
+    }
+
+    @Test func menuListsEveryProfileTogether() {
+        let list = DSSelection.menuProfiles(DSFolder.listProfiles(in: nil))
+        #expect(list.map(\.id) == [
+            "default-dark", "default-light", "high-contrast-dark", "high-contrast-light",
+            "paper-dark", "paper-light", "solarized-dark", "solarized-light",
+        ])
+    }
+
+    @Test func slotProfilesKeepAnOtherAppearanceChoice() {
+        let all = DSFolder.listProfiles(in: nil)
+        #expect(DSSelection.slotProfiles(all, appearance: .light, current: "paper-light").allSatisfy { $0.appearance == .light })
+        let light = DSSelection.slotProfiles(all, appearance: .light, current: "paper-dark")
+        #expect(light.count == 5)
+        #expect(light.last?.id == "paper-dark")
+    }
+
+    @Test func pickingOneProfileSetsBothSlots() throws {
+        let tmp = TempFolder()
+        let store = DevStyleStore(folder: tmp.folder, defaults: nil, watch: false)
+        #expect(store.followsShared)
+        try store.chooseProfile("paper-dark")
+        #expect(tmp.folder.readConfig().config == DSSharedConfig(light: "paper-dark", dark: "paper-dark"))
+        #expect(store.light.profile.id == "paper-dark")
+        #expect(store.windowAppearance(requested: nil) == .dark)
+        #expect(store.activeProfileID(requested: nil, system: .light) == "paper-dark")
+
+        // own profiles: the shared choice is left alone
+        store.setFollowsShared(false)
+        try store.chooseProfile("solarized-light")
+        #expect(tmp.folder.readConfig().config.light == "paper-dark")
+        #expect(store.dark.profile.id == "solarized-light")
+        #expect(store.windowAppearance(requested: .dark) == .light)
+
+        // Settings sets one slot at a time
+        try store.chooseProfiles(dark: "default-dark")
+        #expect(store.profileID(for: .light) == "solarized-light")
+        #expect(store.profileID(for: .dark) == "default-dark")
+        #expect(store.windowAppearance(requested: nil) == nil)
+        #expect(store.slotProfiles(for: .dark).map(\.id).contains("default-dark"))
+    }
+
+    @Test func withoutFolderTheChoiceIsTheAppsOwn() throws {
+        let store = DevStyleStore(folder: nil, defaults: nil)
+        #expect(store.canShare == false)
+        #expect(store.followsShared == false)
+        try store.chooseProfile("high-contrast-dark")
+        #expect(store.light.profile.id == "high-contrast-dark")
+    }
+}
