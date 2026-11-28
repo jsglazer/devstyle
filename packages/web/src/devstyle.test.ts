@@ -70,7 +70,9 @@ describe('parseProfile', () => {
     expect(p.values['bg']).toBeUndefined();
     expect(p.values['fg']).toBe('#1d1d1f');
     expect(p.issues.join('\n')).toMatch(/--ds-bg "red" is not a valid color/);
-    expect(p.issues.join('\n')).toMatch(/unknown token --ds-nope/);
+    // a token from a newer contract is a note, not a problem
+    expect(p.issues.join('\n')).not.toMatch(/--ds-nope/);
+    expect(p.notes).toEqual(['x: unknown token --ds-nope (ignored; from a newer DevStyle?)']);
     expect(p.issues.join('\n')).toMatch(/missing --ds-bg/);
   });
 

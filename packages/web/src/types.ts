@@ -31,6 +31,11 @@ export interface ParsedProfile {
   css: string;
   /** Problems found; the profile is still usable when only some values are bad. */
   issues: string[];
+  /**
+   * Not problems: tokens this version of the contract does not know, usually added by a
+   * newer DevStyle that another app installed. They are ignored; show them as info at most.
+   */
+  notes: string[];
 }
 
 /** `devstyle.json` in the shared folder: which profile pair every app follows. */

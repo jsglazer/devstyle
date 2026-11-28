@@ -115,7 +115,8 @@ public struct DSFolder: Sendable, Hashable {
             guard parsed.header == nil, let builtin else { return parsed }
             let fb = DSProfileParser.parse(id: id, css: builtin)
             return DSProfile(id: id, header: fb.header, values: fb.values, css: fb.css,
-                             issues: parsed.issues + ["\(id): using the built-in copy instead"] + fb.issues)
+                             issues: parsed.issues + ["\(id): using the built-in copy instead"] + fb.issues,
+                             notes: parsed.notes + fb.notes)
         }
         return builtin.map { DSProfileParser.parse(id: id, css: $0) }
     }

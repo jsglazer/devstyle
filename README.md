@@ -4,7 +4,7 @@
 
 One shared look for all my apps (devtex, mdview, pdf-markup, DevNotes, and future apps). DevStyle defines a fixed list of named style values (`--ds-*` CSS variables) and a set of **profiles**, each a small CSS file that sets every value. Each app reads the active profile in its own way, so changing the profile restyles every app.
 
-Status: **1.0.3.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). Next: the remaining apps adopt it (see [Roadmap](#roadmap)).
+Status: **1.0.4.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. Next: the remaining apps adopt it (see [Roadmap](#roadmap)).
 
 ## Preview
 
@@ -73,7 +73,7 @@ In `packages/web`: TypeScript, no runtime dependencies, compiled output committe
 
 ```jsonc
 // package.json (pnpm)
-"@devstyle/web": "github:jsglazer/devstyle#1.0.3&path:packages/web"
+"@devstyle/web": "github:jsglazer/devstyle#1.0.4&path:packages/web"
 ```
 
 ```ts
@@ -95,7 +95,7 @@ Start the app's own stylesheet with `LAYER_ORDER_CSS` (`@layer app-base, ds-prof
 
 ## Swift package: `DevStyleKit`
 
-macOS 14+ and iOS 17+, Swift 6. Add `https://github.com/jsglazer/devstyle` as a SwiftPM dependency (from `1.0.3`).
+macOS 14+ and iOS 17+, Swift 6. Add `https://github.com/jsglazer/devstyle` as a SwiftPM dependency (from `1.0.4`).
 
 ```swift
 import DevStyleKit

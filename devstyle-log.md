@@ -44,3 +44,17 @@ I created the repo myself: **https://github.com/jsglazer/devstyle** (public), cl
 - Built-in upgrade: apps never overwrite edited profiles, but a folder file that is exactly an older released built-in is now replaced by the current one, so new tokens reach copies installed by older apps (devtex 1.0.7 installs 1.0.2 copies). `profiles-history.json` records released hashes, `check.mjs --record <version>` adds them, and the generated `PREVIOUS_BUILTIN_HASHES` / `previousBuiltinHashes` drive `installBuiltins`, which compares without trailing newlines.
 - The Swift built-in strings now keep the file's final newline, matching web installs.
 - Tests: web 17 and Swift 18, both passing, including upgrade and edited-file cases. Version 1.0.3.
+
+## 2026-11-28 11:35 — 1.0.4: unknown tokens are notes, not problems
+
+**Prompt:** "yes go ahead and make the change and log it" (after DevTex 1.0.8 showed "Config problems: 6" on startup)
+
+**Output:**
+- Cause: DevNotes 1.0.33 (DevStyle 1.0.3) upgraded the shared folder's unedited built-ins to contract 1.1.0, adding `syn-heading-1` … `syn-heading-6`. DevTex 1.0.8 pins DevStyle 1.0.2, so its parser reported each of the six as a problem in the active profile.
+- `parseProfile` (web) and `DSProfileParser.parse` (Swift) now put an unknown `--ds-*` token in a new `notes` list ("unknown token --ds-x (ignored; from a newer DevStyle?)") instead of `issues`. An app on an older contract no longer warns whenever a newer app adds tokens. Bad values, missing tokens and a missing header are still issues.
+- `ParsedProfile.notes` / `DSProfile.notes` added. `DSProfile` gains a public init with `notes` defaulting to `[]`. `loadProfile`'s built-in fallback carries the folder copy's notes along.
+- Tests updated (web 17, Swift 18, both pass; `check.mjs --check` OK). The profiles are unchanged, so `profiles-history.json` needs no new entry. Version 1.0.4.
+
+| # | Issue | Fix |
+|---|---|---|
+| 1 | An app on an older contract reports every token a newer DevStyle adds as a config problem | Unknown tokens go to the new `notes` list (web and Swift), not `issues` |

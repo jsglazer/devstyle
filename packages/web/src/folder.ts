@@ -108,6 +108,7 @@ export async function loadProfile(host: FolderHost | null, id: string): Promise<
     if (parsed.header !== null || builtin === undefined) return parsed;
     const fallback = parseProfile(id, builtin);
     fallback.issues.unshift(...parsed.issues, `${id}: using the built-in copy instead`);
+    fallback.notes.unshift(...parsed.notes);
     return fallback;
   }
   return builtin === undefined ? null : parseProfile(id, builtin);

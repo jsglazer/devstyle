@@ -57,6 +57,18 @@ public struct DSProfile: Sendable, Hashable, Identifiable {
     /// The full CSS text, for web views.
     public let css: String
     public let issues: [String]
+    /// Not problems: tokens this contract version does not know (usually from a newer
+    /// DevStyle another app installed). They are ignored; show them as info at most.
+    public let notes: [String]
+
+    public init(id: String, header: DSProfileHeader?, values: [String: DSValue], css: String, issues: [String], notes: [String] = []) {
+        self.id = id
+        self.header = header
+        self.values = values
+        self.css = css
+        self.issues = issues
+        self.notes = notes
+    }
 }
 
 /// Reads only `--ds-name: value;` declarations and checks each against its token type.
@@ -77,6 +89,7 @@ public enum DSProfileParser {
 
     public static func parse(id: String, css: String) -> DSProfile {
         var issues: [String] = []
+        var notes: [String] = []
         let header = parseHeader(css)
         if header == nil { issues.append("\(id): missing or malformed devstyle header line") }
         let body = css.replacingOccurrences(of: #"/\*[\s\S]*?\*/"#, with: "", options: .regularExpression)
@@ -87,7 +100,7 @@ public enum DSProfileParser {
             let name = String(body[nr])
             let raw = body[vr].trimmingCharacters(in: .whitespaces)
             guard let spec = tokensByName[name] else {
-                issues.append("\(id): unknown token --ds-\(name) (ignored)")
+                notes.append("\(id): unknown token --ds-\(name) (ignored; from a newer DevStyle?)")
                 continue
             }
             guard let value = check(spec.type, raw) else {
@@ -97,7 +110,7 @@ public enum DSProfileParser {
             values[name] = value
         }
         for t in DSGenerated.tokens where values[t.name] == nil { issues.append("\(id): missing --ds-\(t.name)") }
-        return DSProfile(id: id, header: header, values: values, css: css, issues: issues)
+        return DSProfile(id: id, header: header, values: values, css: css, issues: issues, notes: notes)
     }
 
     static func check(_ type: DSTokenType, _ raw: String) -> DSValue? {

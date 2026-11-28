@@ -39,6 +39,7 @@ function stripComments(css: string): string {
 
 export function parseProfile(id: string, css: string): ParsedProfile {
   const issues: string[] = [];
+  const notes: string[] = [];
   const header = parseHeader(css);
   if (header === null) issues.push(`${id}: missing or malformed devstyle header line`);
   const values: Record<string, string> = {};
@@ -47,7 +48,7 @@ export function parseProfile(id: string, css: string): ParsedProfile {
     const value = (m[2] as string).trim();
     const spec = BY_NAME.get(name);
     if (spec === undefined) {
-      issues.push(`${id}: unknown token --ds-${name} (ignored)`);
+      notes.push(`${id}: unknown token --ds-${name} (ignored; from a newer DevStyle?)`);
       continue;
     }
     if (!TYPE_CHECKS[spec.type](value)) {
@@ -57,5 +58,5 @@ export function parseProfile(id: string, css: string): ParsedProfile {
     values[name] = value;
   }
   for (const t of TOKENS) if (!(t.name in values)) issues.push(`${id}: missing --ds-${t.name}`);
-  return { id, header, values, css, issues };
+  return { id, header, values, css, issues, notes };
 }

@@ -43,7 +43,8 @@ struct TempFolder: ~Copyable {
         #expect(p.values["fg"] == .color(DSColor(red: 0x11 / 255, green: 0x22 / 255, blue: 0x33 / 255)))
         let all = p.issues.joined(separator: "\n")
         #expect(all.contains("--ds-bg \"red\" is not a valid color"))
-        #expect(all.contains("unknown token --ds-nope"))
+        #expect(!all.contains("--ds-nope"))
+        #expect(p.notes == ["x: unknown token --ds-nope (ignored; from a newer DevStyle?)"])
     }
 
     @Test func colorParsing() {

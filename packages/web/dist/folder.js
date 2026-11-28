@@ -95,6 +95,7 @@ export async function loadProfile(host, id) {
             return parsed;
         const fallback = parseProfile(id, builtin);
         fallback.issues.unshift(...parsed.issues, `${id}: using the built-in copy instead`);
+        fallback.notes.unshift(...parsed.notes);
         return fallback;
     }
     return builtin === undefined ? null : parseProfile(id, builtin);
