@@ -94,3 +94,25 @@ The shared logic and UI went into DevStyleKit 1.0.5 (devstyle `8fc705e`, tag `1.
 - **Not checked:** I didn't launch any of the apps, so nobody has seen the new menus yet. SwiftLint and SwiftFormat aren't installed here. The new versions aren't deployed or released.
 - **Logs:** each app has a new Update file, logged and stamped Built: DevNotes Update027, mdview Update018, pdf-markup Update001. The older audit-fix Drafts (DevNotes Update025, mdview Update017, pdf-markup Update000) are untouched and are still the Drafts `/dev-nextupdate` will pick next in those apps.
 - **Your call:** mdview's preview now uses the profile's prose font. With Default that's Charter, a serif, instead of the system sans. Custom CSS in Settings can still override it.
+
+## 2026-11-28 15:20 — update, deploy and release (Claude Opus 5.5)
+
+**Prompt:** "update, deploy, and release all of them". I read "update" as the README step. Each README was already updated in its code commit, and a check found no stale lines, so no README changed.
+
+**Final summary**
+
+All four projects are released on GitHub, and the three apps are deployed as notarized DMGs. The one gap is the DevNotes iOS install: it built, but Gp15 wasn't connected.
+
+| Project | Release | Deploy |
+|---|---|---|
+| devstyle | [1.0.5](https://github.com/jsglazer/devstyle/releases/tag/1.0.5): Swift package and web package, no binary | Nothing to deploy (platform Other) |
+| DevNotes | [1.0.34](https://github.com/jsglazer/DevNotes/releases/tag/1.0.34) + `DevNotes-1.0.34.dmg` | `~/Desktop/DevNotes-1.0.34.dmg` via `MakeDMG.sh`. iOS: built, not installed (see below) |
+| mdview | [1.0.37](https://github.com/jsglazer/mdviewer/releases/tag/1.0.37) + `mdview-1.0.37.dmg` | `~/Desktop/mdview-1.0.37.dmg` via `MakeDMG.sh` |
+| pdf-markup | [1.0.5](https://github.com/jsglazer/pdf-markup/releases/tag/1.0.5) + `PDF-Markup-1.0.5.dmg` | `dist/PDF-Markup-1.0.5.dmg` via its own `scripts/make-dmg.sh`. It has no iOS deploy script |
+
+- **Gatekeeper:** each DMG and the app inside it passed before release (Notarized Developer ID, stapled). I downloaded each back from GitHub and marked it as a browser download; all three passed, and each is identical to the local build. I saved the gate as `~/.claude/scripts/dmg-gate.sh`.
+- **App Group:** all three shipped apps carry the `PWGXN26URQ.com.jsglazer.devstyle` entitlement.
+- **Release notes:** a short summary written for each release, the same style as DevTex 1.0.10. Each released from `main`. mdview's repo is `jsglazer/mdviewer`; its only other branch is a Dependabot branch.
+- **DevNotes iOS:** `MakeiOSDeploy.sh` first stopped because three devices are paired. You picked Gp15. The Release build then succeeded, but install failed with "device 19991D13-5824-532E-AE03-1E40B37EA111 is not connected (shows 'unavailable')". To install, unlock Gp15 (connect it by USB if needed), then run `! cd ~/Dev/2-Projects/Apps/DevNotes && ./MakeiOSDeploy.sh --device 19991D13-5824-532E-AE03-1E40B37EA111`. The build is already done.
+- **Not installed:** none of the new DMGs is installed in /Applications. `/upgrade` will install them, or you can open the DMGs.
+- **Dev files:** `LastShipCheck: 2026-11-28` is set in the DevNotes, mdview and pdf-markup Dev files.
