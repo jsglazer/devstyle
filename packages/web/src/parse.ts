@@ -2,14 +2,13 @@
  * Profile parsing and validation against the token contract. Mirrors scripts/check.mjs,
  * except that it never throws: a bad value is dropped and reported, the rest still apply.
  */
-import { TOKENS } from './generated.js';
+import { COLOR_PATTERN, TOKENS } from './generated.js';
 import type { Appearance, ParsedProfile, ProfileHeader, TokenType } from './types.js';
 
 export const HEADER_RE =
   /^\s*\/\* devstyle: name="([^"]+)" appearance=(light|dark) pair=([a-z0-9-]+) \*\//;
 const DECL_RE = /--ds-([a-z0-9-]+)\s*:\s*([^;]+);/g;
-const COLOR_RE =
-  /^(#[0-9a-f]{3}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\))$/i;
+const COLOR_RE = new RegExp(COLOR_PATTERN, 'i');
 
 const TYPE_CHECKS: Record<TokenType, (v: string) => boolean> = {
   color: (v) => COLOR_RE.test(v),

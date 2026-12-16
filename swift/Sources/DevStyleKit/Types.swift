@@ -13,10 +13,13 @@ public struct DSTokenSpec: Sendable, Hashable {
     public let name: String
     public let group: String
     public let type: DSTokenType
-    public init(name: String, group: String, type: DSTokenType) {
+    /// What the token is for, from tokens.json.
+    public let description: String
+    public init(name: String, group: String, type: DSTokenType, description: String = "") {
         self.name = name
         self.group = group
         self.type = type
+        self.description = description
     }
 }
 

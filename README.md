@@ -4,7 +4,7 @@
 
 One shared look for all my apps (devtex, DevNotes, mdview, DevPDF, and future apps). DevStyle defines a fixed list of named style values (`--ds-*` CSS variables) and a set of **profiles**, each a small CSS file that sets every value. Each app reads the active profile in its own way, so changing the profile restyles every app.
 
-Status: **1.0.5.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. 1.0.5 adds the shared app UI to `DevStyleKit` (one combined View ▸ Style Profile list, the Settings ▸ Style section, and the window appearance rule), so every app picks profiles the same way (see [Choosing a profile](#choosing-a-profile)).
+Status: **1.0.7.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. 1.0.5 adds the shared app UI to `DevStyleKit` (one combined View ▸ Style Profile list, the Settings ▸ Style section, and the window appearance rule), so every app picks profiles the same way (see [Choosing a profile](#choosing-a-profile)). 1.0.7 puts the contrast rules and the colour format in `tokens.json`, so the checker, the web package and `DevStyleKit` all apply the same rules.
 
 ## Preview
 
@@ -43,6 +43,8 @@ Profiles come in light/dark pairs. An app shows the light member or the dark mem
 `tokens.json` is the contract (version 1.1.0): 65 tokens in nine groups (surface, text, accent, status, editing, syntax, type, shape, page), each with a type and description. Apps may rely only on these names. Each app keeps its own variable names as aliases, for example `--dt-bg: var(--ds-bg)`, so its stylesheet barely changes.
 
 Contract versioning: adding a token is a minor version (profiles must add it). Renaming or removing one is a major version. 1.1.0 added `syn-heading-1` … `syn-heading-6`, one colour per heading level (Markdown `#` to `######`, LaTeX `\part`/`\chapter` down to `\subparagraph`). `syn-heading` stays the single colour for apps that don't tell levels apart. Each level needs 3:1 contrast on `editor-bg`.
+
+`tokens.json` also holds the **contrast rules** (`contrast`) and the one definition of a valid colour (`colorPattern`: integers 0–255, alpha 0–1). The checker reads both directly; the packages get them through the generated files. `fixtures/colors.json` lists good and bad colours that the checker, the web tests and the Swift tests must all agree on. In Swift, `DSContrast.problems(in: profile.values)` gives the same contrast verdict as the checker.
 
 ## How apps use it
 

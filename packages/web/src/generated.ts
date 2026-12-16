@@ -3,6 +3,9 @@ import type { TokenSpec } from './types.js';
 
 export const CONTRACT_VERSION = "1.1.0";
 
+/** The one definition of a valid colour value (tokens.json); match case-insensitively. */
+export const COLOR_PATTERN = "^(?:#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})|rgb\\(\\s*(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*\\)|rgba\\(\\s*(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\s*,\\s*(?:0|1(?:\\.0+)?|0?\\.\\d+)\\s*\\))$";
+
 export const TOKENS: readonly TokenSpec[] = [
   {
     "name": "bg",

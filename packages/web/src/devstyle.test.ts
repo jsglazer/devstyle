@@ -1,3 +1,4 @@
+import colors from '../../../fixtures/colors.json' with { type: 'json' };
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   BUILTIN_PROFILES,
@@ -19,6 +20,7 @@ import {
   resolveProfileId,
   serializeConfig,
 } from './index.js';
+import { isValidValue } from './parse.js';
 
 const LIGHT = BUILTIN_PROFILES['default-light'] as string;
 
@@ -54,6 +56,12 @@ describe('parseProfile', () => {
       expect(p.issues, id).toEqual([]);
       expect(Object.keys(p.values)).toHaveLength(TOKENS.length);
     }
+  });
+
+  // fixtures/colors.json is also checked by scripts/check.mjs and the Swift tests
+  it('agrees with the shared colour samples', () => {
+    for (const v of colors.valid) expect(isValidValue('color', v), v).toBe(true);
+    for (const v of colors.invalid) expect(isValidValue('color', v), v).toBe(false);
   });
 
   it('reads the header', () => {

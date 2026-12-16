@@ -57,6 +57,32 @@ struct TempFolder: ~Copyable {
         #expect(DSColor(css: "#12") == nil)
     }
 
+    /// fixtures/colors.json is also checked by scripts/check.mjs and the web tests.
+    @Test func sharedColorSamples() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("fixtures/colors.json")
+        let samples = try JSONDecoder().decode([String: [String]].self, from: Data(contentsOf: url))
+        for v in try #require(samples["valid"]) { #expect(DSColor(css: v) != nil, "\(v)") }
+        for v in try #require(samples["invalid"]) { #expect(DSColor(css: v) == nil, "\(v)") }
+    }
+
+    @Test func contrast() throws {
+        let black = DSColor(red: 0, green: 0, blue: 0), white = DSColor(red: 1, green: 1, blue: 1)
+        #expect(abs(black.contrast(with: white) - 21) < 0.0001)
+        #expect(white.contrast(with: white) == 1)
+        #expect(abs(try #require(DSColor(css: "#767676")).contrast(with: white) - 4.54) < 0.01)
+        #expect(DSGenerated.contrastRules.count == 16)
+        for (id, css) in DSGenerated.builtinProfiles {
+            #expect(DSContrast.problems(in: DSProfileParser.parse(id: id, css: css).values).isEmpty, "\(id)")
+        }
+        let p = DSContrast.problems(in: ["fg": .color(white), "bg": .color(white), "panel": .color(black)])
+        #expect(p.map(\.rule) == [DSContrastRule(text: "fg", on: "bg", minimum: 4.5)])
+    }
+
+    @Test func tokensHaveDescriptions() {
+        #expect(DSGenerated.tokens.allSatisfy { !$0.description.isEmpty })
+    }
+
     @Test func otherTypes() {
         #expect(DSProfileParser.check(.px, "13px") == .px(13))
         #expect(DSProfileParser.check(.px, "13em") == nil)

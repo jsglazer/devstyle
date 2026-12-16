@@ -11,32 +11,27 @@ public struct DSColor: Sendable, Hashable {
         self.alpha = alpha
     }
 
-    /// Parses `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)` and `rgba(r, g, b, a)` only.
+    private static let regex = try? NSRegularExpression(pattern: DSGenerated.colorPattern, options: .caseInsensitive)
+
+    /// Parses `#rgb`, `#rrggbb`, `#rrggbbaa`, `rgb(r, g, b)` and `rgba(r, g, b, a)` only. What counts
+    /// as valid is `colorPattern` in tokens.json, the same rule scripts/check.mjs and the web package use.
     public init?(css: String) {
         let s = css.trimmingCharacters(in: .whitespaces).lowercased()
+        guard let re = Self.regex, re.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) != nil else { return nil }
         if s.hasPrefix("#") {
             var hex = String(s.dropFirst())
-            guard [3, 6, 8].contains(hex.count), hex.allSatisfy(\.isHexDigit) else { return nil }
             if hex.count == 3 { hex = hex.map { "\($0)\($0)" }.joined() }
-            let v = UInt64(hex, radix: 16) ?? 0
+            guard let v = UInt64(hex, radix: 16) else { return nil }
             let c = { (shift: UInt64) in Double((v >> shift) & 0xff) / 255 }
             if hex.count == 8 { self.init(red: c(24), green: c(16), blue: c(8), alpha: c(0)) }
             else { self.init(red: c(16), green: c(8), blue: c(0)) }
             return
         }
-        guard let open = s.firstIndex(of: "("), s.hasSuffix(")") else { return nil }
-        let fn = s[..<open]
-        let parts = s[s.index(after: open)..<s.index(before: s.endIndex)]
-            .split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-        guard (fn == "rgb" && parts.count == 3) || (fn == "rgba" && parts.count == 4) else { return nil }
-        let rgb = parts.prefix(3).compactMap { Int($0) }.filter { (0...255).contains($0) }
-        guard rgb.count == 3 else { return nil }
-        var a = 1.0
-        if parts.count == 4 {
-            guard let v = Double(parts[3]), (0...1).contains(v) else { return nil }
-            a = v
-        }
-        self.init(red: Double(rgb[0]) / 255, green: Double(rgb[1]) / 255, blue: Double(rgb[2]) / 255, alpha: a)
+        guard let open = s.firstIndex(of: "(") else { return nil }
+        let n = s[s.index(after: open)...].dropLast().split(separator: ",")
+            .compactMap { Double($0.trimmingCharacters(in: .whitespaces)) }
+        guard n.count == 3 || n.count == 4 else { return nil }
+        self.init(red: n[0] / 255, green: n[1] / 255, blue: n[2] / 255, alpha: n.count == 4 ? n[3] : 1)
     }
 }
 

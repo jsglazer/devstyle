@@ -116,3 +116,17 @@ All four projects are released on GitHub, and the three apps are deployed as not
 - **DevNotes iOS:** `MakeiOSDeploy.sh` first stopped because three devices are paired. You picked Gp15. The Release build then succeeded, but install failed with "device 19991D13-5824-532E-AE03-1E40B37EA111 is not connected (shows 'unavailable')". To install, unlock Gp15 (connect it by USB if needed), then run `! cd ~/Dev/2-Projects/Apps/DevNotes && ./MakeiOSDeploy.sh --device 19991D13-5824-532E-AE03-1E40B37EA111`. The build is already done.
 - **Not installed:** none of the new DMGs is installed in /Applications. `/upgrade` will install them, or you can open the DMGs.
 - **Dev files:** `LastShipCheck: 2026-11-28` is set in the DevNotes, mdview and pdf-markup Dev files.
+
+## 2026-12-16 18:59 — 1.0.7: one definition of contrast rules and valid colors (Claude Opus 5.5)
+
+**Prompt:** "yes" (to a small devstyle 1.0.7 release, asked for while planning the dev-style manager app)
+
+| # | Issue | Fix |
+|---|---|---|
+| 1 | The contrast rules existed only inside `scripts/check.mjs`, so an app would need its own copy | Moved to `contrast` in `tokens.json`; the checker reads it, and DevStyleKit gets `DSGenerated.contrastRules`, `DSColor.contrast(with:)` and `DSContrast.problems(in:)` |
+| 2 | DevStyleKit and the checker disagreed on some colors, e.g. `rgba(0, 0, 0, 1.0)` and `rgb(300, 0, 0)` | One `colorPattern` in `tokens.json`, used by the checker, the web package and DevStyleKit; `fixtures/colors.json` is tested by all three |
+| 3 | Token descriptions weren't available in Swift | `DSTokenSpec.description` (defaults to empty, so existing code still compiles) |
+
+**Final summary**
+
+devstyle 1.0.7 puts the contrast rules and the color format in `tokens.json`, so the checker, the web package and DevStyleKit all apply the same rules. No token or built-in profile changed, so existing apps look the same and don't need an update. Tests: Swift 26, web 18, and the checker passes on all 8 profiles.

@@ -19,7 +19,8 @@ const checkOnly = process.argv.includes('--check');
 
 const HEADER_RE = /^\/\* devstyle: name="([^"]+)" appearance=(light|dark) pair=([a-z0-9-]+) \*\//;
 const DECL_RE = /--ds-([a-z0-9-]+)\s*:\s*([^;]+);/g;
-const COLOR_RE = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|#[0-9a-f]{8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\))$/i;
+// tokens.json holds the one definition of a valid colour and the contrast rules; the web and Swift packages get them through the generated files.
+const COLOR_RE = new RegExp(spec.colorPattern, 'i');
 const TYPE_CHECKS = {
   color: (v) => COLOR_RE.test(v),
   px: (v) => /^\d+(\.\d+)?px$/.test(v),
@@ -30,19 +31,7 @@ const TYPE_CHECKS = {
 };
 
 // WCAG 2 contrast; pairs below `min` fail the check.
-const CONTRAST = [
-  ['fg', 'bg', 4.5],
-  ['fg', 'panel', 4.5],
-  ['editor-fg', 'editor-bg', 4.5],
-  ['muted', 'bg', 3],
-  ['gutter-fg', 'gutter-bg', 3],
-  ['fg-on-accent', 'accent', 4.5],
-  ['link', 'bg', 4.5],
-  ['error', 'bg', 3],
-  ['syn-comment', 'editor-bg', 3],
-  ['syn-keyword', 'editor-bg', 4.5],
-  ...[1, 2, 3, 4, 5, 6].map((n) => [`syn-heading-${n}`, 'editor-bg', 3]),
-];
+const CONTRAST = spec.contrast.map((r) => [r.text, r.on, r.min]);
 
 function rgb(v) {
   const hex = /^#([0-9a-f]+)$/i.exec(v)?.[1];
@@ -68,6 +57,14 @@ const known = new Map(spec.tokens.map((t) => [t.name, t]));
 const files = readdirSync(join(root, 'profiles')).filter((f) => f.endsWith('.css')).sort();
 const profiles = [];
 const errors = [];
+
+for (const [name] of CONTRAST.flatMap(([a, b]) => [[a], [b]])) {
+  if (known.get(name)?.type !== 'color') errors.push(`tokens.json: contrast rule names "${name}", which is not a colour token`);
+}
+// fixtures/colors.json is also read by the web and Swift tests, so all three agree on what a colour is
+const samples = JSON.parse(readFileSync(join(root, 'fixtures', 'colors.json'), 'utf8'));
+for (const v of samples.valid) if (!COLOR_RE.test(v)) errors.push(`fixtures/colors.json: "${v}" should be valid`);
+for (const v of samples.invalid) if (COLOR_RE.test(v)) errors.push(`fixtures/colors.json: "${v}" should be invalid`);
 
 for (const file of files) {
   const id = file.replace(/\.css$/, '');
@@ -150,6 +147,9 @@ const generated = {
     '',
     `export const CONTRACT_VERSION = ${JSON.stringify(spec.version)};`,
     '',
+    '/** The one definition of a valid colour value (tokens.json); match case-insensitively. */',
+    `export const COLOR_PATTERN = ${JSON.stringify(spec.colorPattern)};`,
+    '',
     `export const TOKENS: readonly TokenSpec[] = ${JSON.stringify(spec.tokens.map(({ name, group, type }) => ({ name, group, type })), null, 2)};`,
     '',
     '/** Built-in profiles, keyed by id, as CSS text. */',
@@ -166,7 +166,15 @@ const generated = {
     `    public static let contractVersion = ${JSON.stringify(spec.version)}`,
     '',
     '    public static let tokens: [DSTokenSpec] = [',
-    ...spec.tokens.map((t) => `        DSTokenSpec(name: ${JSON.stringify(t.name)}, group: ${JSON.stringify(t.group)}, type: .${swiftType[t.type]}),`),
+    ...spec.tokens.map((t) => `        DSTokenSpec(name: ${JSON.stringify(t.name)}, group: ${JSON.stringify(t.group)}, type: .${swiftType[t.type]}, description: ${JSON.stringify(t.description)}),`),
+    '    ]',
+    '',
+    '    /// The one definition of a valid colour value (tokens.json); match case-insensitively.',
+    `    static let colorPattern = #"${spec.colorPattern}"#`,
+    '',
+    '    /// Text pairs that must stay readable: the rules scripts/check.mjs enforces.',
+    '    public static let contrastRules: [DSContrastRule] = [',
+    ...spec.contrast.map((r) => `        DSContrastRule(text: ${JSON.stringify(r.text)}, on: ${JSON.stringify(r.on)}, minimum: ${r.min}),`),
     '    ]',
     '',
     '    /// Built-in profiles, keyed by id, as CSS text.',
