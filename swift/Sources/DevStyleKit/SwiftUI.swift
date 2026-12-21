@@ -116,7 +116,7 @@ public struct DSStyleSettingsSection: View {
     @State private var error: String?
 
     /// - Parameters:
-    ///   - appName: shown in the hint ("Using mdview's own profiles").
+    ///   - appName: shown in the hint ("Using DevMarkdown's own profiles").
     ///   - systemHint: replaces the hint where there is no shared folder (iOS).
     public init(store: DevStyleStore, appName: String, systemHint: String? = nil) {
         self.store = store

@@ -2,7 +2,7 @@
 
 [![GitHub release](https://img.shields.io/github/v/release/jsglazer/devstyle?logo=github)](https://github.com/jsglazer/devstyle/releases) [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/jsglazer/devstyle/blob/main/LICENSE) [![Made with Claude](https://img.shields.io/badge/Made_with-Claude-D97756?logo=anthropic)](https://claude.ai) [![CI](https://github.com/jsglazer/devstyle/actions/workflows/ci.yml/badge.svg)](https://github.com/jsglazer/devstyle/actions/workflows/ci.yml)
 
-One shared look for all my apps (devtex, DevNotes, mdview, DevPDF, and future apps). DevStyle defines a fixed list of named style values (`--ds-*` CSS variables) and a set of **profiles**, each a small CSS file that sets every value. Each app reads the active profile in its own way, so changing the profile restyles every app.
+One shared look for all my apps (devtex, DevNotes, DevMarkdown, DevPDF, and future apps). DevStyle defines a fixed list of named style values (`--ds-*` CSS variables) and a set of **profiles**, each a small CSS file that sets every value. Each app reads the active profile in its own way, so changing the profile restyles every app.
 
 Status: **1.0.7.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. 1.0.5 adds the shared app UI to `DevStyleKit` (one combined View ▸ Style Profile list, the Settings ▸ Style section, and the window appearance rule), so every app picks profiles the same way (see [Choosing a profile](#choosing-a-profile)). 1.0.7 puts the contrast rules and the colour format in `tokens.json`, so the checker, the web package and `DevStyleKit` all apply the same rules.
 
@@ -48,8 +48,8 @@ Contract versioning: adding a token is a minor version (profiles must add it). R
 
 ## How apps use it
 
-- **Web views** (devtex, mdview's editor and preview, DevPDF) load the profile text as a stylesheet inside cascade layers: `@layer app-base, ds-profile, app-override, user`. The app's own base styles sit at the bottom. The shared profile overrides them. An optional per-app override and the user's own CSS sit on top.
-- **Native views** (DevNotes, and the native sidebars and settings in mdview and DevPDF) read only the `--ds-name: value;` lines through `DevStyleKit`, which checks each value against its type. Arbitrary CSS never reaches native text rendering. This keeps DevNotes' existing security rule.
+- **Web views** (devtex, DevMarkdown's editor and preview, DevPDF) load the profile text as a stylesheet inside cascade layers: `@layer app-base, ds-profile, app-override, user`. The app's own base styles sit at the bottom. The shared profile overrides them. An optional per-app override and the user's own CSS sit on top.
+- **Native views** (DevNotes, and the native sidebars and settings in DevMarkdown and DevPDF) read only the `--ds-name: value;` lines through `DevStyleKit`, which checks each value against its type. Arbitrary CSS never reaches native text rendering. This keeps DevNotes' existing security rule.
 - Native menus, title bars, toolbars and standard controls are not themed. They follow the system appearance and accent.
 
 ## Choosing a profile
@@ -167,7 +167,7 @@ Settings { Form { DSStyleSettingsSection(store: style, appName: "MyApp") } }
 
 ## Roadmap
 
-1. Done: devtex (1.0.10), DevNotes (1.0.34), mdview (1.0.37) and DevPDF (1.0.5) all follow DevStyle and pick profiles the same way (see [Choosing a profile](#choosing-a-profile)).
+1. Done: devtex (1.0.10), DevNotes (1.0.34), DevMarkdown (1.0.37) and DevPDF (1.0.5) all follow DevStyle and pick profiles the same way (see [Choosing a profile](#choosing-a-profile)).
 2. Future apps start from DevStyle through the Apps NewBuild conventions (`Conventions by Stack`, section B).
 3. Later: sync profiles to iPad/iPhone through iCloud.
 
