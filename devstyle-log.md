@@ -130,3 +130,14 @@ All four projects are released on GitHub, and the three apps are deployed as not
 **Final summary**
 
 devstyle 1.0.7 puts the contrast rules and the color format in `tokens.json`, so the checker, the web package and DevStyleKit all apply the same rules. No token or built-in profile changed, so existing apps look the same and don't need an update. Tests: Swift 26, web 18, and the checker passes on all 8 profiles.
+
+## 2026-12-22 — 1.0.8: `path` token (Claude Opus 5.6)
+
+**Prompt:** "yes please add the path token to the 3 apps, bump, commit, push, update README, and install on this computer"
+
+| # | Issue | Fix |
+|---|---|---|
+| 1 | DevFiles' folder path could only be coloured with `muted`, which also colours other text | Contract 1.2.0 adds the `path` colour, equal to `muted` in all 8 built-ins, with a 3:1 contrast rule on `bg` |
+| 2 | The upgrade tests rebuilt the 1.0.2 profiles by removing only the heading tokens, so they failed with the new token | They remove `path` too; the Swift test also covers a 1.0.3 copy |
+
+Tests: Swift 26, web 18, and the checker passes on all 8 profiles. Hashes recorded for 1.0.8, so unedited copies of the built-ins upgrade by themselves. The token was added with `~/.claude/scripts/devstyle-add-token.py`. The session's full summary is in the project's Update002.md.

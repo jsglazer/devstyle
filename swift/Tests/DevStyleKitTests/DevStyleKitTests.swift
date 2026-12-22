@@ -71,7 +71,7 @@ struct TempFolder: ~Copyable {
         #expect(abs(black.contrast(with: white) - 21) < 0.0001)
         #expect(white.contrast(with: white) == 1)
         #expect(abs(try #require(DSColor(css: "#767676")).contrast(with: white) - 4.54) < 0.01)
-        #expect(DSGenerated.contrastRules.count == 16)
+        #expect(DSGenerated.contrastRules.count == 17)
         for (id, css) in DSGenerated.builtinProfiles {
             #expect(DSContrast.problems(in: DSProfileParser.parse(id: id, css: css).values).isEmpty, "\(id)")
         }
@@ -142,13 +142,15 @@ struct TempFolder: ~Copyable {
     @Test func upgradesUneditedOldBuiltinsOnly() throws {
         let tmp = TempFolder()
         let folder = tmp.folder
-        // 1.0.2 shipped each built-in without the per-level heading tokens
+        // 1.0.2 shipped each built-in without the per-level heading tokens, and 1.0.3 without `path`
         func old(_ id: String) throws -> String {
             try #require(DSGenerated.builtinProfiles[id])
                 .split(separator: "\n", omittingEmptySubsequences: false)
-                .filter { !$0.contains("--ds-syn-heading-") || $0.contains("--ds-syn-heading:") }
+                .filter { !$0.contains("--ds-syn-heading-") && !$0.contains("--ds-path:") }
                 .joined(separator: "\n")
         }
+        let from103 = try #require(DSGenerated.builtinProfiles["solarized-dark"]).replacingOccurrences(of: "  --ds-path: #657b83;\n", with: "")
+        #expect(DSFolder.isOutdatedBuiltin(id: "solarized-dark", data: Data(from103.utf8)))
         let light = try #require(folder.profileURL("paper-light"))
         let dark = try #require(folder.profileURL("paper-dark"))
         try FileManager.default.createDirectory(at: folder.profilesURL, withIntermediateDirectories: true)

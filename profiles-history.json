@@ -20,6 +20,16 @@
       "paper-light": "b653f79193cfdd8369b61411f98a933e280ebefeade719462c7adef4286cbdf8",
       "solarized-dark": "587ff4c8fa27abc68ff17820a7aca290954340303b12fb496fdd5499d7ef359e",
       "solarized-light": "094d1dcb1979db9cb6caccd3038353214313be3e695393e2d5cc3ebafa83cb3d"
+    },
+    "1.0.8": {
+      "default-dark": "2c698b41d3a2abc1ad4243f4e8b2a111f1619dd2887fd5d5a0f5fa8d392d7c41",
+      "default-light": "87e234a19cb8b56904d43c17630b978781db3d2f49b25462642e49c7e854d3e5",
+      "high-contrast-dark": "dc507298df1e5698fb4c4ae5aeef53072248961465ac671aeedf1b1bcf2ca155",
+      "high-contrast-light": "55c57561d73b7f80666ed27f99f6f3bfa4da9e6f5134d18df95924f368a80361",
+      "paper-dark": "2c1d405e871240d748695432c3db82065e5d82571d98568999bfb6bde2f10ed5",
+      "paper-light": "2133f977d4cb89f7bc11e0fc92dd4c4413a93729f1370a1f711bf7b529c4d265",
+      "solarized-dark": "e66175e848e3c73c1d3a92d588acd3a4b96240831d829b21b126078be77ab70f",
+      "solarized-light": "445e169a3f215fba46ca607385267dbd43df0d6c3367b58611bddb804657f837"
     }
   }
 }
