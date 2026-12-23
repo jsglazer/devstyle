@@ -9,6 +9,7 @@
   --ds-raised: #fdf6e3;
   --ds-border: #d6cfb8;
   --ds-overlay: rgba(0, 43, 54, 0.3);
+  --ds-heading-bg: rgba(38, 139, 210, 0.25);
 
   /* text */
   --ds-fg: #073642;

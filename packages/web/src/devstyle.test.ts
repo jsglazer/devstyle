@@ -136,8 +136,8 @@ describe('folder', () => {
   });
 
   it('upgrades an unedited copy of an older built-in, but never an edited one', async () => {
-    // 1.0.2 shipped each built-in without the per-level heading tokens, and 1.0.3 without `path`
-    const old = (id: string): string => (BUILTIN_PROFILES[id] ?? '').replace(/^.*--ds-(?:syn-heading-[1-6]|path):.*\n/gm, '');
+    // 1.0.2 shipped each built-in without the per-level heading tokens, 1.0.3 without `path`, and 1.0.8 without `heading-bg`
+    const old = (id: string): string => (BUILTIN_PROFILES[id] ?? '').replace(/^.*--ds-(?:syn-heading-[1-6]|path|heading-bg):.*\n/gm, '');
     const edited = `${old('paper-dark')}/* mine */\n`;
     const host = memoryHost({ [profilePath('paper-light')]: old('paper-light'), [profilePath('paper-dark')]: edited });
     expect(await isOutdatedBuiltin('paper-light', old('paper-light'))).toBe(true);

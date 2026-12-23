@@ -9,6 +9,7 @@
   --ds-raised: #ffffff;
   --ds-border: #000000;
   --ds-overlay: rgba(0, 0, 0, 0.55);
+  --ds-heading-bg: rgba(0, 51, 204, 0.3);
 
   /* text */
   --ds-fg: #000000;

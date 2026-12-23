@@ -141,3 +141,13 @@ devstyle 1.0.7 puts the contrast rules and the color format in `tokens.json`, so
 | 2 | The upgrade tests rebuilt the 1.0.2 profiles by removing only the heading tokens, so they failed with the new token | They remove `path` too; the Swift test also covers a 1.0.3 copy |
 
 Tests: Swift 26, web 18, and the checker passes on all 8 profiles. Hashes recorded for 1.0.8, so unedited copies of the built-ins upgrade by themselves. The token was added with `~/.claude/scripts/devstyle-add-token.py`. The session's full summary is in the project's Update002.md.
+
+## 2026-12-23 — 1.0.9: `heading-bg` token (Claude Opus 5.6)
+
+**Prompt:** "please assign it to a new/different token so I can change it separately from the selection color" (the background of DevFiles' sidebar headings)
+
+| # | Issue | Fix |
+|---|---|---|
+| 1 | DevFiles' section headings could only be coloured with `selection`, which also colours selected items and text | Contract 1.3.0 adds the `heading-bg` colour, equal to `selection` in all 8 built-ins. It has no contrast rule, as `selection` has none |
+
+Tests: Swift 26, web 18, and the checker passes on all 8 profiles. Hashes recorded for 1.0.9, so unedited copies of the built-ins upgrade by themselves. The session's full summary is in DevFiles' Update004.md.
