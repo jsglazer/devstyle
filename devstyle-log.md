@@ -171,3 +171,24 @@ All tests pass in the three projects. I haven't looked at the new sample heading
 To install, I'd first notarize DevStyle, like the copy you have now. DevStyle is open, so save any edits there first.
 
 Want me to quit DevStyle and DevFiles and replace both in /Applications with DevStyle 1.0.3 and DevFiles 1.0.7?
+
+
+### Releases, 2026-12-23 15:44
+
+**Prompt:** "push all the new releases please"
+
+DevFiles 1.0.7 and DevStyle 1.0.3 were released from `main`, and devstyle 1.0.9 from its tag, with short notes written for each. Both DMGs passed Gatekeeper before the upload and after downloading them again, and the downloads are identical to the local files.
+
+### Final summary (as presented)
+
+All three new versions are released on GitHub:
+
+| Project | Release | Download |
+|---|---|---|
+| DevFiles | [1.0.7](https://github.com/jsglazer/dev-files/releases/tag/1.0.7) | Notarized DMG |
+| DevStyle app | [1.0.3](https://github.com/jsglazer/dev-style/releases/tag/1.0.3) | Notarized DMG |
+| devstyle (shared colors) | [1.0.9](https://github.com/jsglazer/devstyle/releases/tag/1.0.9) | None, it's a code package |
+
+I downloaded both DMGs again from GitHub. They pass Gatekeeper and are identical to the ones installed on this Mac.
+
+Two versions never got a release of their own: DevFiles 1.0.6 and devstyle 1.0.8. The new release notes cover their changes.
