@@ -151,3 +151,23 @@ Tests: Swift 26, web 18, and the checker passes on all 8 profiles. Hashes record
 | 1 | DevFiles' section headings could only be coloured with `selection`, which also colours selected items and text | Contract 1.3.0 adds the `heading-bg` colour, equal to `selection` in all 8 built-ins. It has no contrast rule, as `selection` has none |
 
 Tests: Swift 26, web 18, and the checker passes on all 8 profiles. Hashes recorded for 1.0.9, so unedited copies of the built-ins upgrade by themselves. The session's full summary is in DevFiles' Update004.md.
+
+### Final summary (as presented)
+
+The heading background now has its own DevStyle color, **`heading-bg`**, separate from `selection`. It's built and pushed but **not installed yet**, and you need both updated apps to use it.
+
+| Project | Version | Change |
+|---|---|---|
+| devstyle | 1.0.9 (tagged) | New `heading-bg` color, equal to `selection` in the built-in profiles |
+| DevStyle app | 1.0.3 | `heading-bg` in the color list, and a sample heading in the preview |
+| DevFiles | 1.0.7 | Sidebar headings use `heading-bg` |
+
+**Once both are installed:** open **Default Copy Dark** in DevStyle, change `heading-bg` and save. The headings stay green until then, because a profile without the new color uses its `selection`.
+
+The column labels in DevFiles' command list use `heading-bg` too, so they still match the sidebar headings. Selected files stay on `selection`.
+
+All tests pass in the three projects. I haven't looked at the new sample heading in DevStyle or tried a color change between the two apps.
+
+To install, I'd first notarize DevStyle, like the copy you have now. DevStyle is open, so save any edits there first.
+
+Want me to quit DevStyle and DevFiles and replace both in /Applications with DevStyle 1.0.3 and DevFiles 1.0.7?
