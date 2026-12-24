@@ -206,6 +206,49 @@ struct TempFolder: ~Copyable {
         }
         #expect(got, "the watcher should report the devstyle.json change")
     }
+
+    @Test func watcherSeesAFileEditedInPlaceAlsoAfterItWasReplaced() async throws {
+        let tmp = TempFolder()
+        let folder = tmp.folder
+        try folder.installBuiltins()
+        let file = try #require(folder.profileURL("paper-light"))
+        let seen = Counter()
+        let watcher = DSFolderWatcher(folder: folder) { seen.add() }
+        defer { watcher.cancel() }
+        func appendInPlace() throws {
+            let handle = try FileHandle(forWritingTo: file)
+            defer { try? handle.close() }
+            try handle.seekToEnd()
+            try handle.write(contentsOf: Data("\n".utf8))
+        }
+        func changed(since count: Int) async throws -> Bool {
+            for _ in 0 ..< 60 where seen.value == count { try await Task.sleep(for: .milliseconds(50)) }
+            return seen.value > count
+        }
+        try appendInPlace()
+        #expect(try await changed(since: 0))
+        try Data(contentsOf: file).write(to: file, options: .atomic)
+        try await Task.sleep(for: .milliseconds(300))
+        let count = seen.value
+        try appendInPlace()
+        #expect(try await changed(since: count))
+    }
+
+    private final class Counter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var count = 0
+        var value: Int { lock.withLock { count } }
+        func add() { lock.withLock { count += 1 } }
+    }
+
+    @Test func sizesMustBePlainFiniteNumbers() {
+        for bad in ["infpx", "nanpx", "1e400px", "0x10px", "-1px", "1.px", " px", String(repeating: "9", count: 400) + "px"] {
+            #expect(DSProfileParser.check(.px, bad) == nil, "\(bad.prefix(12))")
+        }
+        #expect(DSProfileParser.check(.px, "12.5px") == .px(12.5))
+        for bad in ["inf", "1e3", ".5", "٣", ""] { #expect(DSProfileParser.check(.number, bad) == nil, "\(bad)") }
+        #expect(DSProfileParser.check(.number, "1.6") == .number(1.6))
+    }
 }
 
 @MainActor @Suite struct StoreAndThemeTests {

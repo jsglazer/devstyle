@@ -108,15 +108,22 @@ public enum DSProfileParser {
         return DSProfile(id: id, header: header, values: values, css: css, issues: issues, notes: notes)
     }
 
+    /// Digits with an optional fraction, the same rule as the web package. `Double` alone would also take
+    /// `inf`, `1e400` and hexadecimal.
+    private static func plainNumber(_ raw: Substring) -> Double? {
+        guard raw.range(of: #"^[0-9]+(\.[0-9]+)?$"#, options: .regularExpression) != nil, let v = Double(raw), v.isFinite else { return nil }
+        return v
+    }
+
     static func check(_ type: DSTokenType, _ raw: String) -> DSValue? {
         switch type {
         case .color:
             return DSColor(css: raw).map(DSValue.color)
         case .px:
-            guard raw.hasSuffix("px"), let v = Double(raw.dropLast(2)), v >= 0 else { return nil }
+            guard raw.hasSuffix("px"), let v = plainNumber(raw.dropLast(2)) else { return nil }
             return .px(v)
         case .number:
-            guard raw.allSatisfy({ $0.isNumber || $0 == "." }), let v = Double(raw) else { return nil }
+            guard let v = plainNumber(raw[...]) else { return nil }
             return .number(v)
         case .font:
             guard raw.range(of: #"^[\w\s,'"-]+$"#, options: .regularExpression) != nil else { return nil }

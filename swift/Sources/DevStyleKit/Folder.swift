@@ -124,28 +124,59 @@ public struct DSFolder: Sendable, Hashable {
     }
 }
 
-/// Watches the folder and its profiles directory; calls `onChange` on the main queue.
+/// Watches the folder, its profiles directory and the files in them; calls `onChange` on the main queue.
 /// Works across apps: a change written by one app is seen by every other app watching.
 public final class DSFolderWatcher: @unchecked Sendable {
-    private var sources: [DispatchSourceFileSystemObject] = []
+    private let folder: DSFolder
+    private let onChange: @Sendable () -> Void
+    private let lock = NSLock()
+    private var folders: [DispatchSourceFileSystemObject] = []
+    /// An editor that writes into a file in place changes no folder, so the files are watched as well.
+    private var files: [DispatchSourceFileSystemObject] = []
+    private var isCancelled = false
 
     public init(folder: DSFolder, onChange: @escaping @Sendable () -> Void) {
+        self.folder = folder
+        self.onChange = onChange
         try? FileManager.default.createDirectory(at: folder.profilesURL, withIntermediateDirectories: true)
-        for dir in [folder.url, folder.profilesURL] {
-            let fd = open(dir.path, O_EVTONLY)
-            guard fd >= 0 else { continue }
-            let src = DispatchSource.makeFileSystemObjectSource(
-                fileDescriptor: fd, eventMask: [.write, .rename, .delete, .extend, .attrib], queue: .main)
-            src.setEventHandler(handler: onChange)
-            src.setCancelHandler { close(fd) }
-            src.resume()
-            sources.append(src)
+        folders = [folder.url, folder.profilesURL].compactMap { dir in
+            Self.source(dir) { [weak self] in
+                self?.watchFiles() // a file may be new, or replaced by another one
+                onChange()
+            }
         }
+        watchFiles()
+    }
+
+    private func watchFiles() {
+        let profiles = (try? FileManager.default.contentsOfDirectory(at: folder.profilesURL, includingPropertiesForKeys: nil)) ?? []
+        let watched = ([folder.configURL] + profiles.filter { $0.pathExtension == "css" }).compactMap { Self.source($0, onChange) }
+        lock.lock()
+        let old = isCancelled ? watched : files
+        if isCancelled == false { files = watched }
+        lock.unlock()
+        old.forEach { $0.cancel() }
+    }
+
+    private static func source(_ url: URL, _ handler: @escaping @Sendable () -> Void) -> DispatchSourceFileSystemObject? {
+        let fd = open(url.path, O_EVTONLY)
+        guard fd >= 0 else { return nil }
+        let src = DispatchSource.makeFileSystemObjectSource(
+            fileDescriptor: fd, eventMask: [.write, .rename, .delete, .extend, .attrib], queue: .main)
+        src.setEventHandler(handler: handler)
+        src.setCancelHandler { close(fd) }
+        src.resume()
+        return src
     }
 
     public func cancel() {
-        sources.forEach { $0.cancel() }
-        sources.removeAll()
+        lock.lock()
+        let all = folders + files
+        folders = []
+        files = []
+        isCancelled = true
+        lock.unlock()
+        all.forEach { $0.cancel() }
     }
 
     deinit { cancel() }

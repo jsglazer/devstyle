@@ -35,6 +35,8 @@ export declare class DevStyle {
     private unwatch;
     private queue;
     private last;
+    /** Why the built-in profiles could not be copied into the folder; shown with every state. */
+    private installIssue;
     private readonly onMedia;
     constructor(opts: DevStyleOptions);
     get state(): DevStyleState | null;

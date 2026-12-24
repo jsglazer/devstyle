@@ -233,6 +233,21 @@ describe('DevStyle controller', () => {
     expect(ds.state?.profile.id).toBe('high-contrast-light');
   });
 
+  it('still applies a style and follows changes when the built-ins cannot be installed', async () => {
+    const host = memoryHost({ [CONFIG_FILE]: '{"light":"paper-light","dark":"paper-dark"}' });
+    const write = host.write;
+    host.write = () => Promise.reject(new Error('read-only folder'));
+    const media = fakeMedia(false);
+    const ds = new DevStyle({ host, matchMedia: media.matchMedia, layerMode: 'style' });
+    const state = await ds.start();
+    expect(state.profile.id).toBe('paper-light');
+    expect(state.issues).toEqual([expect.stringMatching(/not installed: read-only folder/)]);
+    host.write = write;
+    media.set(true);
+    await ds.refresh();
+    expect(ds.state?.profile.id).toBe('paper-dark');
+  });
+
   it('falls back to Default when the chosen profile does not exist, and works without a folder', async () => {
     const host = memoryHost({ [CONFIG_FILE]: '{"light":"gone-light","dark":"gone-dark"}' });
     const ds = new DevStyle({ host, install: false, matchMedia: fakeMedia(false).matchMedia, layerMode: 'style' });

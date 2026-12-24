@@ -46,6 +46,8 @@ export class DevStyle {
   private unwatch: (() => void) | null = null;
   private queue: Promise<unknown> = Promise.resolve();
   private last: DevStyleState | null = null;
+  /** Why the built-in profiles could not be copied into the folder; shown with every state. */
+  private installIssue: string | null = null;
   private readonly onMedia = (): void => void this.refresh();
 
   constructor(private readonly opts: DevStyleOptions) {
@@ -67,7 +69,14 @@ export class DevStyle {
   /** Install built-ins (unless disabled), apply, and start following changes. */
   async start(): Promise<DevStyleState> {
     const host = this.opts.host;
-    if (host !== null && this.opts.install !== false) await installBuiltins(host);
+    if (host !== null && this.opts.install !== false) {
+      try {
+        await installBuiltins(host);
+      } catch (error) {
+        // the built-ins are also in this package, so a folder that can't be written still gets a style
+        this.installIssue = `built-in profiles not installed: ${error instanceof Error ? error.message : String(error)}`;
+      }
+    }
     this.media?.addEventListener('change', this.onMedia);
     if (host?.watch !== undefined) this.unwatch = host.watch(() => void this.refresh());
     return this.refresh();
@@ -113,6 +122,7 @@ export class DevStyle {
     const appearance = this.appearance;
     const { config, issues } = parseConfig(host === null ? null : await host.read(CONFIG_FILE));
     const wanted = resolveProfileId(config, this.preference, appearance);
+    if (this.installIssue !== null) issues.unshift(this.installIssue);
     let profile = await loadProfile(host, wanted);
     if (profile === null) {
       issues.push(`profile "${wanted}" not found; using ${DEFAULT_CONFIG[appearance]}`);

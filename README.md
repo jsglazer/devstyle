@@ -4,7 +4,7 @@
 
 One shared look for all my apps (devtex, DevNotes, DevMarkdown, DevPDF, and future apps). DevStyle defines a fixed list of named style values (`--ds-*` CSS variables) and a set of **profiles**, each a small CSS file that sets every value. Each app reads the active profile in its own way, so changing the profile restyles every app.
 
-Status: **1.0.9.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. 1.0.5 adds the shared app UI to `DevStyleKit` (one combined View ▸ Style Profile list, the Settings ▸ Style section, and the window appearance rule), so every app picks profiles the same way (see [Choosing a profile](#choosing-a-profile)). 1.0.7 puts the contrast rules and the colour format in `tokens.json`, so the checker, the web package and `DevStyleKit` all apply the same rules. 1.0.8 adds the `path` colour (contract 1.2.0). 1.0.9 adds the `heading-bg` colour (contract 1.3.0).
+Status: **1.0.10.** The contract, the sample profiles, the web package (`@devstyle/web`) and the Swift package (`DevStyleKit`) are done. devtex follows DevStyle from 1.0.7. 1.0.3 adds per-level heading colours (contract 1.1.0). 1.0.4 reports a token from a newer contract as a note, not a problem. 1.0.5 adds the shared app UI to `DevStyleKit` (one combined View ▸ Style Profile list, the Settings ▸ Style section, and the window appearance rule), so every app picks profiles the same way (see [Choosing a profile](#choosing-a-profile)). 1.0.7 puts the contrast rules and the colour format in `tokens.json`, so the checker, the web package and `DevStyleKit` all apply the same rules. 1.0.8 adds the `path` colour (contract 1.2.0). 1.0.9 adds the `heading-bg` colour (contract 1.3.0). 1.0.10 fixes edge cases: a shared folder that can't be written, a profile edited in place, and sizes such as `infpx`.
 
 ## Preview
 
@@ -36,6 +36,7 @@ Profiles come in light/dark pairs. An app shows the light member or the dark mem
 - The first line is the header: display name, `appearance` (`light` or `dark`) and `pair` (the file id of the other member). Native apps use `appearance` to set the window's light/dark mode.
 - Set every token in `tokens.json` once, and nothing else with a `--ds-` prefix.
 - Values must match the token's type: `color` is `#hex`, `rgb()` or `rgba()` only (no named colours and no `color-mix()`, so native apps can read every value); `px`; plain `number`; `font` is a family list; `shadow` and `filter` are web only.
+- Native apps read only the checked values, but a web view gets the whole file, so any other rules in it apply there too. Treat a profile like code: use only files you trust.
 - `scripts/check.mjs` enforces all of this, plus minimum contrast for text pairs (WCAG 4.5:1 for text, 3:1 for muted text, comments and line numbers).
 
 ## Token contract
